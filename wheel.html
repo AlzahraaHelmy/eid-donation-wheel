@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>عجلة التبرعات - عيد الأضحى</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #0b3d91, #1565c0);
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: rgba(255,255,255,0.08);
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    h1 { font-size: 28px; }
+
+    input {
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+      margin: 10px;
+      width: 80%;
+      text-align: center;
+    }
+
+    button {
+      padding: 12px 25px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+      background: #4fc3f7;
+      color: #003;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #81d4fa;
+      transform: scale(1.05);
+    }
+
+    .wheel-container {
+      position: relative;
+      margin-top: 20px;
+    }
+
+    canvas {
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+      transition: transform 3s ease-out;
+    }
+
+    .pointer {
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-bottom: 25px solid #ffeb3b;
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+      background: rgba(255,255,255,0.1);
+      padding: 15px;
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+
+    th {
+      background: rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎉 عجلة التبرعات - حملة الأضاحي 🐑</h1>
+    <p>اكتب اسمك ولف العجلة لمعرفة قيمة تبرعك</p>
+
+    <input type="text" id="name" placeholder="اكتب اسمك الأول">
+    <br>
+    <button onclick="spinWheel()">لف العجلة</button>
+
+    <div class="wheel-container">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="300" height="300"></canvas>
+    </div>
+
+    <div id="result"></div>
+
+    <table id="donationTable">
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>قيمة التبرع</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const amounts = [10, 20, 30, 40, 50];
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    let currentRotation = 0;
+
+    function drawWheel() {
+      const arc = (2 * Math.PI) / amounts.length;
+      for (let i = 0; i < amounts.length; i++) {
+        ctx.beginPath();
+        ctx.fillStyle = i % 2 === 0 ? "#2196f3" : "#64b5f6";
+        ctx.moveTo(150, 150);
+        ctx.arc(150, 150, 150, i * arc, (i + 1) * arc);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(150, 150);
+        ctx.rotate(i * arc + arc / 2);
+        ctx.fillStyle = "white";
+        ctx.font = "bold 18px Cairo";
+        ctx.fillText(amounts[i] + " جنيه", 60, 5);
+        ctx.restore();
+      }
+    }
+
+    drawWheel();
+
+    function spinWheel() {
+      const name = document.getElementById("name").value;
+      if (!name) {
+        alert("من فضلك اكتب اسمك الأول");
+        return;
+      }
+
+      const randomIndex = Math.floor(Math.random() * amounts.length);
+      const arc = 360 / amounts.length;
+      const extraSpins = 5 * 360;
+      const targetRotation = extraSpins + (360 - randomIndex * arc - arc / 2);
+
+      currentRotation += targetRotation;
+      canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+      setTimeout(() => {
+        const amount = amounts[randomIndex];
+        document.getElementById("result").innerText =
+          `${name}، تبرعك في عيد الأضحى هو: ${amount} جنيه 🎁`;
+
+        addToTable(name, amount);
+      }, 3000);
+    }
+
+    function addToTable(name, amount) {
+      const table = document.querySelector("#donationTable tbody");
+      const row = table.insertRow();
+      row.insertCell(0).innerText = name;
+      row.insertCell(1).innerText = amount + " جنيه";
+    }
+  </script>
+</body>
+</html>
