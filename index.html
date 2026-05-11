@@ -189,7 +189,7 @@
       row.insertCell(1).innerText = amount + " جنيه";
     }
   </script>
-  <script type="module">
+ <script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
@@ -200,12 +200,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "ضع البيانات هنا",
-  authDomain: "ضع البيانات هنا",
-  projectId: "ضع البيانات هنا",
-  storageBucket: "ضع البيانات هنا",
-  messagingSenderId: "ضع البيانات هنا",
-  appId: "ضع البيانات هنا"
+  apiKey: "AIzaSyANbUHdcYYFZxobnyzxedi7UYE46NiIr_w",
+  authDomain: "donation-wheel-92ccb.firebaseapp.com",
+  projectId: "donation-wheel-92ccb",
+  storageBucket: "donation-wheel-92ccb.firebasestorage.app",
+  messagingSenderId: "484650617393",
+  appId: "1:484650617393:web:cfb7f1b0a154ad36f2e310",
+  measurementId: "G-KMM66D8JL8"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -213,13 +214,21 @@ const db = getFirestore(app);
 
 window.saveDonation = async function(name, amount) {
 
-  await addDoc(collection(db, "donations"), {
-    name: name,
-    amount: amount,
-    createdAt: new Date().toLocaleString("ar-EG")
-  });
+  try {
 
-  console.log("تم الحفظ");
+    await addDoc(collection(db, "donations"), {
+      name: name,
+      amount: amount,
+      time: new Date().toLocaleString("ar-EG")
+    });
+
+    console.log("تم الحفظ");
+
+  } catch (e) {
+
+    console.error("خطأ:", e);
+
+  }
 
 }
 
